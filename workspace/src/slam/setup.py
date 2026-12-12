@@ -13,12 +13,13 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.py')),
-        (os.path.join('share', package_name, 'config'), glob('config/*.lua')),
+        (os.path.join('share', package_name, 'config'),
+            glob('config/*.lua') + glob('config/*.yaml')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='user',
-    maintainer_link='user@todo.todo',
+    maintainer_email='user@todo.todo',
     description='SLAM and sensor bridging launch package',
     license='TODO: License declaration',
     tests_require=['pytest'],
@@ -26,7 +27,8 @@ setup(
         'console_scripts': [
             'drone_teleop = slam.drone_teleop:main',
             'odom_to_tf_relay = slam.odom_to_tf:main',
-            'cartographer_odom_bridge = slam.cartographer_odom_bridge:main'
+            'cartographer_odom_bridge = slam.cartographer_odom_bridge:main',
+            'nav2_cmd_vel_bridge = slam.nav2_cmd_vel_bridge:main',
         ],
     },
 )
