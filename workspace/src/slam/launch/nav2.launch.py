@@ -10,6 +10,8 @@ def generate_launch_description():
     pkg_share = get_package_share_directory('slam')
     nav2_bringup_dir = get_package_share_directory('nav2_bringup')
     nav2_params_file = os.path.join(pkg_share, 'config', 'nav2_params.yaml')
+    cartographer_config_dir = os.path.join(pkg_share, 'config')
+    configuration_basename = 'cartographer.lua'
 
     return LaunchDescription([
         # 1. Foxglove Bridge
@@ -73,7 +75,35 @@ def generate_launch_description():
             ],
         ),
 
-        # 5. MAVROS Service Call to increase IMU publish rate & set GP origin
+        # 5. Cartographer SLAM Nodes
+        Node(
+            package='cartographer_ros',
+            executable='cartographer_node',
+            name='cartographer_node',
+            output='screen',
+            parameters=[{'use_sim_time': True}],
+            arguments=[
+                '-configuration_directory', cartographer_config_dir,
+                '-configuration_basename', configuration_basename,
+            ],
+            remappings=[
+                ('scan', '/vessel/lidar'),
+                ('imu', '/mavros/imu/data_raw'),
+            ],
+        ),
+        Node(
+            package='cartographer_ros',
+            executable='cartographer_occupancy_grid_node',
+            name='cartographer_occupancy_grid_node',
+            output='screen',
+            parameters=[{'use_sim_time': True}],
+            arguments=[
+                '-resolution', '0.05',
+                '-publish_period_sec', '1.0',
+            ],
+        ),
+
+        # 6. MAVROS Service Call to increase IMU publish rate & set GP origin
         TimerAction(
             period=7.0,
             actions=[
@@ -106,7 +136,7 @@ def generate_launch_description():
             ],
         ),
 
-        # 6. Odom -> TF Bridge & Nav2 /cmd_vel -> MAVROS Bridge
+        # 7. Odom -> TF Bridge & Nav2 /cmd_vel -> MAVROS Bridge
         Node(
             package='slam',
             executable='cartographer_odom_bridge',
@@ -122,7 +152,7 @@ def generate_launch_description():
             output='screen',
         ),
 
-        # 7. Nav2 Navigation Stack (no slam_toolbox or map_server)
+        # 8. Nav2 Navigation Stack
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 os.path.join(nav2_bringup_dir, 'launch', 'navigation_launch.py')
